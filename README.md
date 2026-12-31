@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe">Download for Windows x64</a></strong> ·
+  <strong><a href="https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Setup-Windows-x64.exe">Windows x64 installer</a></strong> ·
+  <a href="https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe">Portable app</a> ·
   <a href="https://github.com/MangoTheFlamingo/SavePoint/releases/latest">Release notes</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="docs/guide.md">User guide</a> ·
@@ -36,8 +37,10 @@ SAVEPOINT works with ordinary Git repositories. **Save** commits your selected f
 ## Quick start
 
 1. Install [Git for Windows](https://git-scm.com/downloads/win) if you don’t already have it. SAVEPOINT also uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
-2. [Download SAVEPOINT-Windows-x64.exe](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) and open it. The app includes .NET and all artwork in one file.
-3. The first release is unsigned. You can compare the file’s SHA-256 checksum with the one on the [release page](https://github.com/MangoTheFlamingo/SavePoint/releases/latest).
+2. Run the [Windows x64 installer](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Setup-Windows-x64.exe). Choose whether to add a desktop shortcut and click **Install**. You can also [run the portable app](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) directly.
+3. Open **SAVEPOINT** from the Start menu. Both downloads include .NET and the same app.
+
+The first release is unsigned. Windows may show an unknown publisher warning. [Check the download and see how to update or uninstall](docs/guide.md#install-and-update).
 
 **Try your first save.** The app opens a local practice project with 11 sample changes and two submodules. Pick a file in **Choose files**, write a description, and press **Enter**. Open **Save history** to see what changed. Even **Share** stays on your computer in this practice project.
 

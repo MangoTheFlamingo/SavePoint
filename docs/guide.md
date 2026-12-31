@@ -4,11 +4,17 @@
 
 ## Install and update
 
-[Download the Windows x64 executable](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) and put it in a folder you’ll keep. Run it directly. You need [Git for Windows](https://git-scm.com/downloads/win) on your PATH and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The .NET runtime is bundled. For GitHub features, install [GitHub CLI](https://cli.github.com/) and sign in with `gh auth login`.
+Run the [Windows x64 installer](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Setup-Windows-x64.exe) and click **Install**. It installs SAVEPOINT for your Windows account under `%LOCALAPPDATA%\Programs\SAVEPOINT`, adds a Start menu shortcut and offers a desktop shortcut. No administrator access is required for SAVEPOINT itself.
 
-To verify the download, open PowerShell in the download folder and run `Get-FileHash .\SAVEPOINT-Windows-x64.exe -Algorithm SHA256`. Compare the hash with `SHA256SUMS.txt` on the [same release](https://github.com/MangoTheFlamingo/SavePoint/releases). The first release is unsigned.
+![SAVEPOINT setup wizard showing the optional desktop shortcut](installer.png)
 
-To update, close SAVEPOINT and replace the executable with the new version. Your projects stay in their own folders. Practice data, recent projects and the WebView2 profile live in `%LOCALAPPDATA%\Savepoint`.
+You can also [download the portable app](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) and run it directly. Both versions bundle .NET. You need [Git for Windows](https://git-scm.com/downloads/win) on your PATH and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). For GitHub features, install [GitHub CLI](https://cli.github.com/) and sign in with `gh auth login`.
+
+**Verify the download.** The first release is unsigned. In PowerShell, run `Get-FileHash .\SAVEPOINT-Setup-Windows-x64.exe -Algorithm SHA256` and compare the result with the installer’s `.sha256` file on the [same release](https://github.com/MangoTheFlamingo/SavePoint/releases). For the portable app, use its filename and `SHA256SUMS.txt`.
+
+**Update.** Close SAVEPOINT and run the newer installer. For the portable app, replace the executable.
+
+**Uninstall.** Open **Settings → Apps → Installed apps** in Windows, find SAVEPOINT and select **Uninstall**. For the portable app, delete the downloaded executable. Your projects stay in their own folders. Both versions use the same practice data, recent projects and WebView2 profile under `%LOCALAPPDATA%\Savepoint`. These remain available if you reinstall.
 
 ## Practice project
 
@@ -91,6 +97,8 @@ dotnet run --project tests\Tests.csproj -c Release -- --github
 ~~~
 
 The local tests use disposable directories under the Windows temp folder. GitHub tests read the account and repository list and clone octocat/Hello-World. They never push to GitHub. To check the desktop layout, run the executable with `--preview` from a scratch folder. It creates isolated practice data and writes screenshots into that folder.
+
+To make the installer after publishing the standalone app, use [Inno Setup 7](https://jrsoftware.org/isinfo.php) and run `.\tools\Build-Installer.ps1` with `ISCC.exe` on your PATH, or pass `-Compiler 'C:\path\to\ISCC.exe'`. The script checks the app version and checksum, then writes the installer and its SHA-256 file alongside the standalone app.
 
 ## Artwork
 

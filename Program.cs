@@ -25,7 +25,7 @@ sealed class Client : Form
     readonly string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Savepoint");
     readonly JsonSerializerOptions json=new(JsonSerializerDefaults.Web);
     Repository repo=null!;
-    bool running;
+    bool running,refreshing,closeAfterRefresh;
     readonly string[] arguments;
     string Recent=>Path.Combine(home,"recent.json");
     List<string> recent=[];
@@ -56,7 +56,12 @@ sealed class Client : Form
             }
             catch(Exception ex) {MessageBox.Show(this,ex.Message,"Could not open SAVEPOINT");Close();}
         };
-        FormClosing+=(_,e)=>{if(running && e.CloseReason==CloseReason.UserClosing) e.Cancel=true;};
+        FormClosing+=(_,e)=>{
+            if(!running || e.CloseReason!=CloseReason.UserClosing)return;
+            e.Cancel=true;
+            // A background scan can overlap the close button or the last preview frame.
+            if(refreshing)closeAfterRefresh=true;
+        };
     }
     void OfferDownload(string dependency,string url) {
         if(MessageBox.Show(this,$"SAVEPOINT needs {dependency}. Install it and reopen SAVEPOINT.\n\nOpen the download page?",
@@ -105,6 +110,7 @@ sealed class Client : Form
             }
             if(running) return;
             running=true;
+            refreshing=op=="refresh";
             try {
                 var result=await Act(op,Field("id"),Field("value"));
                 web.PostWebMessageAsJson(JsonSerializer.Serialize(new {op,result},json));
@@ -112,7 +118,10 @@ sealed class Client : Form
                 web.PostWebMessageAsJson(JsonSerializer.Serialize(new {op,result=new {diverged=true}},json));
             } catch (Exception ex) {
                 web.PostWebMessageAsJson(JsonSerializer.Serialize(new {op,error=Commands.Clean(ex.Message)},json));
-            } finally { running=false; }
+            } finally {
+                running=refreshing=false;
+                if(closeAfterRefresh)Close();
+            }
         };
         web.Navigate(AppSite+"index.html");
         if (arguments.Contains("--preview")) await Preview(web);

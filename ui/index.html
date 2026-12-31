@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<title>SAVEPOINT</title><link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="profile.css">
+<link rel="stylesheet" href="history.css">
+<link rel="stylesheet" href="tools.css">
+<script defer src="tools.js"></script>
+<script defer src="history.js"></script>
+<script defer src="scene.js"></script><script defer src="profile.js"></script><script defer src="workspace.js"></script><script defer src="app.js"></script>
+</head><body>
+<header>
+<div class="brand"><svg viewBox="0 0 44 40" fill="currentColor" aria-hidden="true"><path d="M21 2h4v2h16v11H25v10h4v4h4v4h5v4H1v-4h4v-4h5v-4h5v-4h6z"/><path fill="#ffdb4d" d="M18 25h4v4h-4zm-5 4h5v4h-5zm-4 4h4v4H9z"/></svg>SAVEPOINT</div>
+<button id="picker" class="inset" title="Open a project or download from GitHub"></button>
+<div class="spacer"></div><button id="connection" title="GitHub and remote settings"></button>
+<button class="tool" id="settings" data-icon="gear" title="Settings"></button>
+<div class="window"><button data-op="min" data-icon="minus" title="Minimize"></button><button data-op="zoom" data-icon="square" title="Maximize or restore"></button><button data-op="close" data-icon="x" title="Close"></button></div>
+</header>
+<div id="layout">
+<aside>
+<div class="projectHead"><h2>Project</h2><button id="links" data-icon="links" title="Manage linked projects" aria-label="Manage linked projects"></button></div>
+<div id="projects"></div>
+<nav>
+<button id="history"><i data-icon="history"></i>Save history</button>
+<button id="backpack"><i data-icon="pack"></i>Backpack</button>
+<button id="versions"><i data-icon="branch"></i>Versions</button>
+<button id="consoleToggle" aria-expanded="false" aria-controls="consolePane" title="Show Git commands (Ctrl + backtick)"><i data-icon="terminal"></i>Console</button>
+</nav>
+<div class="spacer"></div>
+<button id="profile" title="Edit profile"><div id="avatar"></div><span></span><i data-icon="edit"></i></button>
+</aside>
+<main>
+<div id="hero">
+<canvas id="scene" width="460" height="119"></canvas>
+<div id="headline"><h1>Opening…</h1><div id="summary">Preparing your project</div></div>
+</div>
+<div id="heading"><h3>What's changed</h3><button id="review"><span>Choose files</span><i data-icon="right"></i></button></div>
+<div id="changes"></div>
+<div id="controls">
+<div id="composer"><input id="message" type="text" autocomplete="off" maxlength="500" placeholder="What did you work on?" aria-label="Save description">
+<label id="amendOption" hidden><input type="checkbox" id="amend">Add to last save</label></div>
+<div id="buttons">
+<button class="key primary" id="save"><i data-icon="flag"></i><span>Save all</span></button>
+<button class="key" id="share"><i data-icon="up"></i>Share</button>
+<button class="key" id="update"><i data-icon="down"></i>Get updates</button>
+</div></div>
+</main></div>
+<section id="consolePane" hidden>
+ <div class="consoleBar"><i class="led"></i>Git console
+ <div class="spacer"></div>
+ <label><input type="checkbox" id="checks"> Show checks</label>
+ <button id="emptyLog">Clear</button><button id="hideLog" data-icon="x" title="Hide console"></button></div>
+ <div id="log" tabindex="0" aria-label="Recent Git commands"></div>
+</section>
+<footer><div class="grill"></div><div id="status" role="status"></div><div class="grill"></div></footer>
+<dialog><div class="top"><h3 id="caption"></h3><button id="dismiss" data-icon="x" title="Close"></button></div><div id="panel"></div></dialog>
+<div id="busy" hidden></div>
+</body></html>

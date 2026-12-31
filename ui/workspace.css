@@ -1,0 +1,71 @@
+#save.long{font-size:1.52rem}
+#headline.resolving h1{font-size:2.65rem}
+#consoleToggle[aria-expanded=true]{background:#ffd752;box-shadow:inset 0 1px #fff6b2,0 2px #b57f2b}
+#consolePane{background:#10182a;color:#fffaf0;border-top:3px solid var(--ink);flex:none;height:27vh;min-height:145px}
+.consoleBar{display:flex;align-items:center;gap:.8rem;background:#232e46;padding:.32rem 1rem;font-size:.86rem;font-weight:750;color:#ffdc55}
+.consoleBar label,.consoleBar button{display:flex;align-items:center;gap:.3rem;color:#fffaf0;font-size:.77rem;cursor:pointer}
+.consoleBar label input{accent-color:#ffcf37;width:1em;height:1em}
+.consoleBar .led{width:.7rem;height:.7rem;box-shadow:none;border-width:1px}
+.consoleBar button{padding:.15rem .45rem;border:1px solid #7c8594;border-radius:.3rem}
+.consoleBar button:hover{color:#ffdc55}
+#log{height:calc(100% - 2.23rem);overflow:auto;user-select:text;padding:.27rem 1rem;scrollbar-color:#59647a #10182a}
+#log:empty::after,#log:not(.verbose):not(:has(.command:not(.scan)))::after{content:'Your next Git command will appear here. Turn on Show checks to see project scans.';font-size:.83rem;color:#bcc7d9}
+.command{display:grid;grid-template-columns:5.1em minmax(6em,13%) 1fr 9em;gap:.75em;padding:.32em 0;font:14px/1.28 Consolas,monospace;border-bottom:1px solid #ffffff10}
+.command b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffdb55}
+.command code{font:inherit;overflow-wrap:anywhere}
+.command time,.command .optional{color:#a2afc6}
+.command span{text-align:right;color:#ffdb55}
+.command .success{color:#73edc4}.command .failed{color:#ff8866}
+#log:not(.verbose) .scan{display:none}
+.showConsole #hero{height:12vh}
+.showConsole #scene{height:100%;width:auto;right:0;max-width:76%;object-fit:fill;mask-image:linear-gradient(90deg,transparent,#000 25%)}
+.showConsole #headline{top:0;left:0;height:100%;background:linear-gradient(90deg,#ade9df 60%,transparent);padding:0 16% 0 3%;display:flex;align-items:center}
+.showConsole #summary{display:none}
+.showConsole #headline h1{font-size:2rem}
+.showConsole #heading{margin:.5rem 0}
+.showConsole aside{padding-block:.6rem}
+.showConsole nav{margin-top:.6rem;padding-top:.45rem}
+.showConsole nav button{padding:.27rem 0;font-size:1.06rem}
+.showConsole #profile{display:none}
+.showConsole main{padding-block:.9rem 1.1rem}
+.showConsole #buttons{margin-top:.75rem}
+.showConsole .key{height:3.25rem}
+.showConsole #changes{margin-bottom:.65rem}
+.showConsole .line{min-height:2.65rem;padding:.3rem .6rem;font-size:1.12rem}
+@media(max-height:700px){
+ .showConsole #hero{display:none}
+ .showConsole #heading{margin-top:0}
+ .showConsole #projects{max-height:46%}
+}
+dialog.pickerDialog{width:min(670px,86vw);overflow:hidden}
+.pickerDialog #panel{padding:0;display:flex;flex-direction:column;max-height:calc(85vh - 3.6rem)}
+.pickBar,.pickBottom,.groupHead,.fileItem{display:flex;align-items:center;gap:.68rem}
+.pickBar,.pickBottom{padding:.6rem 1rem;flex:none}
+.pickBar strong,.groupHead strong{margin-right:auto}
+.pickBar{border-bottom:1px solid #c1b8a9;background:#fffdf6}
+.pickBottom{border-top:2px solid var(--ink);justify-content:space-between;padding-bottom:.82rem;background:#eee8df}
+.pickBottom small{max-width:65%}
+#panel .pickBar button,#panel .pickBottom button{width:auto;margin:0;justify-content:center;padding:.35rem .68rem;font-size:.82rem}
+#panel .pickBottom button{font-size:1rem;padding:.48rem 1.8rem}
+.fileList{min-height:0;overflow:auto;scrollbar-width:thin}
+.groupHead{background:#ede7de;padding:.46rem 1rem;border-block:1px solid #bdb5a9;position:sticky;top:0;z-index:1}
+#panel .fileList input{appearance:none;flex:none;display:grid;place-items:center;cursor:pointer;margin:0;width:1.15rem;height:1.15rem;border-radius:.27rem;border:1.7px solid var(--ink);padding:0;box-shadow:0 1px var(--ink)}
+#panel .fileList input:checked,#panel .fileList input:indeterminate{background:#ffda43}
+#panel .fileList input:checked:after{content:"";width:.51rem;height:.26rem;transform:translateY(-1px) rotate(-45deg);border:solid var(--ink);border-width:0 0 3px 3px}
+#panel .fileList input:indeterminate:after{content:"";width:.54rem;height:.15rem;background:var(--ink)}
+.fileItem{padding:0 1rem 0 1.02rem;border-bottom:1px solid #e2dcd1;background:#f2eee6}
+.fileItem.picked{background:#fffdf8}
+.fileItem:hover,.fileItem.picked:hover{background:#fff3be}
+#panel .fileItem button{border:0;background:transparent;padding:.52rem 0;font-size:.88rem;margin:0;min-width:0;font-weight:600}
+.fileItem button span{overflow-wrap:anywhere}
+.fileItem svg{width:1.1em;height:1.1em}
+dialog.comparison{width:min(950px,91vw)}
+.comparison h4{margin-top:0!important}
+.sideBySide{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-bottom:.75rem}
+.sideBySide section{min-width:0;display:flex;flex-direction:column;background:#fffdf7;border:2px solid;border-radius:.65rem;overflow:hidden}
+.sideBySide section div{padding:.55rem .75rem;display:flex;align-items:center;gap:.55rem;font-weight:800;background:#ffe0cb;border-bottom:1px solid}
+.sideBySide section+section div{background:#e4deff}
+.sideBySide mark{background:#ffe0cb;color:inherit}
+.sideBySide section+section mark{background:#e4deff}
+#panel .sideBySide pre{background:#fffdf7;overflow:auto;height:clamp(100px,23vh,280px);line-height:1.52;margin:0;overflow-wrap:anywhere;tab-size:3}
+#panel .sideBySide button{width:calc(100% - 1.4rem);margin:.65rem .7rem .78rem}

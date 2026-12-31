@@ -1,0 +1,14 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.log
+
+# Desktop previews and diagnostics
+/*.png
+/preview-error.txt
+
+# These packs are kept in their original archives under art/
+/art/kenney/
+/art/mountains/

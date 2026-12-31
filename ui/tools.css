@@ -1,0 +1,90 @@
+[hidden]{display:none!important}
+.projectHead,.linkedRow,.fileTools,.packIntro{display:flex;align-items:center;gap:.7rem}
+.projectHead{margin-bottom:.8rem;justify-content:space-between}
+.projectHead h2{margin:0 .1em}
+#links{padding:.25rem;border-radius:.36rem;opacity:.8}
+nav{margin-top:.92rem;padding-top:.76rem}
+nav button{font-size:1.19rem;margin-bottom:.2rem;padding:.42rem .1rem}
+#projects{flex-shrink:1;min-height:3.6rem}
+#profile{margin-top:.55rem;padding-top:.82rem}
+#composer{position:relative}
+#amendOption{position:absolute;right:.92rem;top:0;bottom:0;display:flex;align-items:center;gap:.34rem;font-size:.85rem;font-weight:750;cursor:pointer}
+#amend{accent-color:#da4619;width:1rem;height:1rem;margin:0;cursor:pointer}
+#composer:has(#amendOption:not([hidden])) #message{padding-right:10.15rem}
+#composer:has(#amend:checked) #message{border-color:#c37819}
+.packIntro{margin-bottom:1rem}
+.packIntro>div{padding:.62rem;border-radius:.73rem;background:#ffdc5c;border:2px solid #171423;color:#171423;box-shadow:0 2px #171423}
+.packIntro svg{width:1.95rem;height:1.95rem}
+.packIntro strong{font:1.22rem "Segoe UI Black",sans-serif;letter-spacing:-.035em}
+.packIntro small,.linkedRow small,.pocket small{display:block}
+#panel .pocket span{min-width:0}
+#panel .pocket em{font-size:.72rem}
+.linkedRow{padding:.67rem 0;border-top:1px solid #998f8d70}
+.linkedRow div{flex:1}
+#panel .linkedRow button,#panel .fileTools button,#panel .saveRail .timeMachine,#panel .saveRail .timeBack{font-size:.82rem;justify-content:center;width:auto;flex:none;margin:0;padding:.38rem .65rem}
+#panel .saveRail .timeMachine,#panel .saveRail .timeBack{margin:0 0 .67rem;gap:.35rem}
+.fileTools{flex-wrap:wrap;gap:.42rem}
+.historyEnd{flex-wrap:wrap}
+#panel .historyEnd button{padding-inline:.58rem}
+.historyEnd small{margin-right:auto}
+.diffNav{flex-wrap:wrap}
+#panel .fileTools button em{display:none}
+#panel .browseList{height:39vh;overflow:auto;scrollbar-width:thin}
+#panel .browseList button{margin:.2rem 0}
+.warning{padding:.68rem;border-radius:.4rem;background:#ffe3be;color:#712c10}
+#panel #night em{border-radius:.76rem;background:#dedad2;padding:.12rem .75rem;color:#332d27;font-weight:750}
+#panel #night[aria-checked=true] em{background:#ffda52}
+@media(max-height:650px){
+ aside{padding-block:.8rem}
+ nav{margin-top:.54rem;padding-top:.55rem}
+ nav button{font-size:1.12rem;padding:.32rem .1rem}
+ .projectHead{margin-bottom:.45rem}
+ #profile{padding-block:.45rem 0;margin-top:.4rem}
+}
+:root.night{color-scheme:dark;--paper:#1b2137;--ink:#f5f4ff;--edge:#536280;--dim:#bdc7e2;--trim:#0b1023;--tile:#2b3550;--line:#485575;--warm:#ffda62;color:var(--ink)}
+.night header,.night footer{background:linear-gradient(#394564,#2b3450 20%,#242e49 85%,#1b253c);border-color:var(--trim);box-shadow:inset 0 3px #526082,inset 0 -3px #161e34,0 2px var(--trim),0 5px 8px #0a0f1d54}
+.night .brand,.night footer,.night #review,.night .top h3{color:var(--warm)}
+.night .brand svg path+path{fill:#28334e}
+.night .grill{background:var(--trim);box-shadow:0 -.49rem var(--trim),0 .49rem var(--trim),0 .08rem #495576,0 -.41rem #495576,0 .57rem #495576}
+.night #picker,.night .key:not(.primary){border-color:var(--trim);background:linear-gradient(#3d4d70,#2e3a58);box-shadow:inset 0 2px #667599,inset 0 -3px #1d2944,0 4px var(--trim),0 6px 6px #080c1c72}
+.night .key.primary{border-color:var(--trim);box-shadow:inset 0 3px #ffae7a,inset 0 -5px #c32e0c,0 5px var(--trim),0 8px 6px #080c1c72}
+.night aside,.night .saveRail{background:linear-gradient(105deg,#202942,#1c2239);border-color:var(--trim)}
+.night main{background:linear-gradient(115deg,#161c30,#11172a)}
+.night nav,.night #profile,.night #changes,.night .line,.night #panel .fileChange{border-color:var(--line)}
+.night .line small,.night .projectHead{color:var(--dim)}
+.night .entry.selected,.night #consoleToggle[aria-expanded=true],.night #panel .point.current,.night #panel button.action,.night #panel #roll,.night #panel #gallery button,.night #panel #classic[aria-pressed=true]{color:var(--trim)}
+.night .entry:not(.selected) .ok{color:#72e6bc}
+.night .cart,.night #avatar{border-color:#090e1b}
+.night #hero{background:#242c58;border-color:#536185}
+.night #headline{color:#fff8e7;text-shadow:0 2px 1px #0f163a}
+.night .showConsole #headline{background:linear-gradient(90deg,#212953 60%,transparent)}
+.night button:hover:not(:disabled){background-color:#758fe02e;filter:brightness(1.08)}
+.night #message,.night dialog input,.night select,.night .mergeText{background:#11172a;border-color:var(--edge);color:var(--ink);box-shadow:inset 0 3px 5px #0a0f2166}
+.night input::placeholder{color:#a4b1d0}
+.night #amend{accent-color:var(--warm)}
+.night dialog{border-color:#536282;box-shadow:0 5px var(--trim),0 16px 44px #020513a1}
+.night dialog::backdrop{background:#06091a8c}
+.night .top{background:#293451;border-color:#111930}
+.night #panel button{background-color:var(--tile);border-color:#546180}
+.night #panel button:hover{background-color:#414e73}
+.night #panel button.action{border-color:#101529;background-color:#ffda52;box-shadow:0 2px var(--trim)}
+.night #panel small,.night #panel button em,.night .muted,.night .emptyHistory,.night .point svg{color:var(--dim)}
+.night #panel .current small,.night #panel .current svg,.night #panel .action em{color:#473923}
+.night #panel pre,.night #panel pre.historyDiff,.night #panel .sideBySide pre,.night .sideBySide section{background:#11182b;border-color:var(--line)}
+.night #panel .point:not(.current),.night #panel .fileChange,.night #panel .fileItem button{background:transparent}
+.night #panel .point:not(.current):hover,.night #panel .fileChange:hover{background:#303c59}
+.night #panel .danger,.night .warning,.night .sideBySide section:first-child div,.night .sideBySide section:first-child mark{background:#563138;color:#ffcfb7}
+.night .sideBySide section+section div,.night .sideBySide section+section mark{background:#3a376a;color:#e0d9ff}
+.night .add{background:#153e39;color:#aeffda}
+.night .del{background:#55283a;color:#ffbfc0}
+.night .historyDiff .hunk{background:#1d3056;color:#aecafa}
+.night .mergeError{color:#ffab92}
+.night .pickBar,.night .pickBottom,.night .groupHead{background:#25304b;border-color:var(--line)}
+.night .fileItem{background:#141c30;border-color:#333f5d}
+.night .fileItem.picked{background:#1c253d}
+.night .fileItem:hover{background:#323e60}
+.night #panel .fileList input{border-color:#8896b4;box-shadow:0 1px #101527;--ink:#131924}
+.night #panel .fileList input:checked,.night #panel .fileList input:indeterminate{background:var(--warm);border-color:var(--warm)}
+.night #panel .undoSave{box-shadow:0 2px var(--trim)}
+.night #consolePane{border-color:var(--trim)}
+.night :focus-visible{outline-color:#6eafff}

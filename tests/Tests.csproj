@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Git.cs" Link="Git.cs"/>
+    <Compile Include="../History.cs" Link="History.cs"/>
+    <Compile Include="../Tools.cs" Link="Tools.cs"/>
+    <Compile Include="../Backpack.cs" Link="Backpack.cs"/>
+    <Compile Include="../Conflicts.cs" Link="Conflicts.cs"/>
+    <Compile Include="../Practice.cs" Link="Practice.cs"/>
+  </ItemGroup>
+</Project>

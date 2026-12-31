@@ -1,0 +1,7 @@
+{
+  "name": "savepoint-avatars",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node avatars.mjs" },
+  "dependencies": { "@dicebear/core": "9.4.3", "@dicebear/pixel-art": "9.4.3" }
+}

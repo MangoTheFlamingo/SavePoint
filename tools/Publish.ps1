@@ -38,6 +38,20 @@ try {
     $sections += $web
     $sections += Read-PackageNotice $web 'LICENSE.txt'
     $sections += Read-PackageNotice $web 'NOTICE.txt'
+    # Bundle only the official executable, never the developer's local GH config.
+    $ghVersion = '2.108.0'
+    $ghDigest = 'fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7'
+    $archive = "gh_$($ghVersion)_windows_amd64.zip"
+    $cache = Join-Path (Resolve-Path obj).Path $archive
+    if (!(Test-Path -LiteralPath $cache)) {
+        Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/cli/cli/releases/download/v$ghVersion/$archive" -OutFile $cache
+    }
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $cache).Hash -ne $ghDigest) {
+        throw "GitHub CLI checksum mismatch. Check $cache before retrying."
+    }
+    Expand-Archive -LiteralPath $cache -DestinationPath obj/github-cli -Force
+    $sections += "GitHub CLI $ghVersion (https://github.com/cli/cli)"
+    $sections += Get-Content -LiteralPath obj/github-cli/LICENSE -Raw -Encoding UTF8
     $sections | Set-Content -LiteralPath obj/THIRD-PARTY-NOTICES.txt -Encoding UTF8
 
     $version = ([xml](Get-Content Savepoint.csproj -Raw)).Project.PropertyGroup[0].Version

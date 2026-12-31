@@ -13,6 +13,56 @@ record Part(string Id, string Name, string Branch, string Head, string[] Branche
     List<Change> Files, bool Missing, bool Conflict, bool Linked, string? Github, int Ahead, int Behind,
     bool Merging=false, bool Rebasing=false, bool Reverting=false, bool Unpacking=false);
 record Project(string Root, string Name, List<Part> Parts, bool Practice, string User,bool CanAmend=false);
+sealed class CommandFailure(int code,string message) : Exception(message) {
+    public int ExitCode {get;}=code;
+}
+
+static class GitHubCli
+{
+    public static string Bundled=>Path.Combine(AppContext.BaseDirectory,"github-cli","gh.exe");
+
+    public static string? Find() => FindIn(Bundled,[
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"GitHub CLI"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","GitHub CLI"),
+        ..(Environment.GetEnvironmentVariable("PATH")??"").Split(Path.PathSeparator)
+    ]);
+
+    // Avoid looking for executables in a project or the current working directory.
+    internal static string? FindIn(string bundled,IEnumerable<string> locations) {
+        if(File.Exists(bundled))return bundled;
+        foreach(var entry in locations) {
+            var folder=entry.Trim().Trim('"');
+            if(!Path.IsPathFullyQualified(folder))continue;
+            var candidate=Path.Combine(folder,"gh.exe");
+            if(File.Exists(candidate))return candidate;
+        }
+        return null;
+    }
+
+    public static ProcessStartInfo Login(string dir,string cli) {
+        var info=new ProcessStartInfo(cli) {
+            WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=false,
+            ArgumentList={"auth","login","--hostname","github.com","--git-protocol","https","--web","--skip-ssh-key"}
+        };
+        // A bundled helper lives in a versioned extraction folder. Never let
+        // login register that temporary path in the user's global Git config.
+        info.Environment["GIT_CONFIG_GLOBAL"]=Path.Combine(dir,"github-login.gitconfig");
+        info.Environment.Remove("GH_PROMPT_DISABLED");
+        return info;
+    }
+
+    public static Task<string> Query(string dir,string cli,params string[] args) {
+        var info=Commands.Start(dir,cli,args);
+        info.Environment["GH_HOST"]="github.com";
+        return Commands.Run(info);
+    }
+
+    internal static string Helper(string path) {
+        // Git runs ! helpers through sh. Quote the whole path, including apostrophes.
+        var quoted=path.Replace('\\','/').Replace("'","'\\''");
+        return "credential.https://github.com.helper=!'"+quoted+"' auth git-credential";
+    }
+}
 
 static class Commands
 {
@@ -26,7 +76,7 @@ static class Commands
     static int sequence;
     static string Display(ProcessStartInfo info) {
         var args=info.ArgumentList;
-        var parts=new List<string>{info.FileName};
+        var parts=new List<string>{Path.GetFileName(info.FileName)};
         for(int i=0;i<args.Count;i++) {
             string arg=args[i];
             if(arg=="-c" && i+1<args.Count && args[i+1].StartsWith("credential.")){i++;continue;}
@@ -87,7 +137,7 @@ static class Commands
         if (p.ExitCode != 0) {
             if (optional) return "";
             var reason = Clean((err.Length > 0 ? err : output.ToString()).Trim());
-            throw new Exception(reason.Length == 0 ? $"{info.FileName} could not finish." : reason[..Math.Min(1800,reason.Length)]);
+            throw new CommandFailure(p.ExitCode,reason.Length == 0 ? $"{Path.GetFileName(info.FileName)} could not finish." : reason[..Math.Min(1800,reason.Length)]);
         }
         if (output.Length > limit) {
             if (limit < 1_000_000) return output.ToString(0,limit) + "\n… Preview shortened.";
@@ -97,13 +147,15 @@ static class Commands
     }
     public static Task<string> Git(string dir, params string[] args) => Run(Start(dir, "git", args));
     public static Task<string> TryGit(string dir, params string[] args) => Run(Start(dir, "git", args), true);
-    public static async Task<string> Account(string dir) {
-        try { return await Run(Start(dir,"gh","api","user","--jq",".login")); }
-        catch { return ""; }
+    public static async Task<string> Account(string dir,string cli) {
+        try {return await GitHubCli.Query(dir,cli,"api","user","--jq",".login");}
+        catch(CommandFailure ex) when(ex.ExitCode==4 || ex.Message.Contains("HTTP 401")){return "";}
     }
-    public static Task<string> Network(string dir, params string[] args) =>
-        Git(dir, ["-c", "credential.https://github.com.helper=", "-c", "credential.https://github.com.helper=!gh auth git-credential",
-            "-c", "protocol.ext.allow=never", "-c", "push.followTags=false", ..args]);
+    public static Task<string> Network(string dir, params string[] args) {
+        var cli=GitHubCli.Find();
+        string[] helper=cli==null?[]:["-c","credential.https://github.com.helper=","-c",GitHubCli.Helper(cli)];
+        return Git(dir,[..helper,"-c","protocol.ext.allow=never","-c","push.followTags=false",..args]);
+    }
 }
 
 sealed partial class Repository(string root, bool practice = false)

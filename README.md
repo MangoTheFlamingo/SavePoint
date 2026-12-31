@@ -40,11 +40,11 @@ SAVEPOINT works with ordinary Git repositories. **Save** commits your selected f
 2. Run the [Windows x64 installer](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Setup-Windows-x64.exe). Choose whether to add a desktop shortcut and click **Install**. You can also [run the portable app](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) directly.
 3. Open **SAVEPOINT** from the Start menu. Both downloads include .NET and the same app.
 
-The first release is unsigned. Windows may show an unknown publisher warning. [Check the download and see how to update or uninstall](docs/guide.md#install-and-update).
+Both downloads are unsigned. Windows may show an unknown publisher warning. [Check the download and see how to update or uninstall](docs/guide.md#install-and-update).
 
 **Try your first save.** The app opens a local practice project with 11 sample changes and two submodules. Pick a file in **Choose files**, write a description, and press **Enter**. Open **Save history** to see what changed. Even **Share** stays on your computer in this practice project.
 
-Press **Ctrl+O** to open your own repository. To browse GitHub projects, install [GitHub CLI](https://cli.github.com/) and run `gh auth login`.
+Press **Ctrl+O** to open your own repository. To browse GitHub projects, click the status light and choose **Sign in with GitHub**. Both Windows downloads include GitHub CLI and can use an existing sign-in.
 
 ## More
 

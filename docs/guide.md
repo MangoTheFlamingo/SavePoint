@@ -8,9 +8,9 @@ Run the [Windows x64 installer](https://github.com/MangoTheFlamingo/SavePoint/re
 
 ![SAVEPOINT setup wizard showing the optional desktop shortcut](installer.png)
 
-You can also [download the portable app](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) and run it directly. Both versions bundle .NET. You need [Git for Windows](https://git-scm.com/downloads/win) on your PATH and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). For GitHub features, install [GitHub CLI](https://cli.github.com/) and sign in with `gh auth login`.
+You can also [download the portable app](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) and run it directly. Both Windows downloads bundle .NET and GitHub CLI. You need [Git for Windows](https://git-scm.com/downloads/win) on your PATH and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-**Verify the download.** The first release is unsigned. In PowerShell, run `Get-FileHash .\SAVEPOINT-Setup-Windows-x64.exe -Algorithm SHA256` and compare the result with the installer’s `.sha256` file on the [same release](https://github.com/MangoTheFlamingo/SavePoint/releases). For the portable app, use its filename and `SHA256SUMS.txt`.
+**Verify the download.** Both downloads are unsigned. In PowerShell, run `Get-FileHash .\SAVEPOINT-Setup-Windows-x64.exe -Algorithm SHA256` and compare the result with the installer’s `.sha256` file on the [same release](https://github.com/MangoTheFlamingo/SavePoint/releases). For the portable app, use its filename and `SHA256SUMS.txt`.
 
 **Update.** Close SAVEPOINT and run the newer installer. For the portable app, replace the executable.
 
@@ -38,7 +38,7 @@ Select the name or portrait at the bottom left, or open Settings and choose Edit
 
 ## GitHub
 
-Click the status light or choose Download from GitHub. The app uses the active github.com account in GitHub CLI. Sign in if needed, then refresh. Pick a repository or enter owner/project. Choose its destination folder to clone it with submodules. Only open and download projects you trust. Local hooks and Git configuration apply.
+Click the status light or choose **Download from GitHub**. SAVEPOINT uses your active github.com account in GitHub CLI. If needed, choose **Sign in with GitHub** and follow the prompts in the GitHub window and browser. SAVEPOINT refreshes the project list when sign-in finishes. Pick a repository or enter owner/project. Choose its destination folder to clone it with submodules. Only open and download projects you trust. Local hooks and Git configuration apply.
 
 For a local Git project without an origin, choose Share and enter the name of an existing GitHub repository. Use an empty GitHub repository for a new upload. Connecting adds a local remote. Choose Share again to review and push. The client does not create GitHub repositories. SSH remotes require a working local SSH setup. SAVEPOINT passes the GitHub CLI credential helper to Git over HTTPS per command. It does not store account tokens.
 
@@ -80,7 +80,7 @@ Click Console in the sidebar or use Ctrl + backtick. The read-only panel shows c
 
 ## Build and verify
 
-For development, install the [.NET 10 SDK (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) along with Git and WebView2. In PowerShell, clone the repository and start the app.
+For development, install the [.NET 10 SDK (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) along with Git and WebView2. Source builds use a locally installed [GitHub CLI](https://cli.github.com/) for GitHub features. The publish script verifies the official Windows x64 CLI archive against its pinned SHA-256 checksum and bundles the executable and license. In PowerShell, clone the repository and start the app.
 
 ~~~powershell
 git clone https://github.com/MangoTheFlamingo/SavePoint.git

@@ -26,6 +26,7 @@ sealed class Client : Form
     readonly JsonSerializerOptions json=new(JsonSerializerDefaults.Web);
     Repository repo=null!;
     bool running,refreshing,closeAfterRefresh;
+    Process? login;
     readonly string[] arguments;
     string Recent=>Path.Combine(home,"recent.json");
     List<string> recent=[];
@@ -145,6 +146,22 @@ sealed class Client : Form
         if(repo==null || !repo.Practice || !repo.Root.StartsWith(home+Path.DirectorySeparatorChar)) {Close();return;}
         await Snap("preview");
         if(File.Exists(Notices)){
+            if(!File.Exists(GitHubCli.Bundled)||GitHubCli.Find()!=GitHubCli.Bundled)
+                throw new Exception("GitHub CLI is missing from the release.");
+            // Exercise a first launch without touching the tester's GitHub account.
+            Environment.SetEnvironmentVariable("GH_CONFIG_DIR",Path.Combine(home,"empty-gh"));
+            Environment.SetEnvironmentVariable("GH_TOKEN",null);
+            Environment.SetEnvironmentVariable("GITHUB_TOKEN",null);
+            // Start the same login executable without requesting a device code.
+            var probe=GitHubCli.Login(home,GitHubCli.Bundled);
+            probe.ArgumentList.Add("--help");
+            probe.CreateNoWindow=true;
+            probe.RedirectStandardInput=probe.RedirectStandardOutput=probe.RedirectStandardError=true;
+            await Commands.Run(probe);
+            await Click("$('#connection').click()");
+            if(await web.ExecuteScriptAsync("!!$('#signIn')")!="true")throw new Exception("GitHub sign-in unavailable.");
+            await Snap("github-setup");
+            await Click("dialog.close()");
             await Click("credits();$('#notices').click()");
             if(await web.ExecuteScriptAsync("document.querySelector('#panel pre')?.textContent.includes('Microsoft.Web.WebView2')")!="true")
                 throw new Exception("Could not read the bundled notices.");
@@ -274,6 +291,39 @@ sealed class Client : Form
         return State();
     }
 
+    async Task<object> GitHub(bool signIn) {
+        var cli=GitHubCli.Find();
+        if(cli==null)return new {missing=true};
+        try {
+            if(login is { HasExited:false })return new {signingIn=true};
+            if(signIn){
+                var process=Process.Start(GitHubCli.Login(home,cli));
+                if(process==null)return new {missing=true};
+                login=process;
+                _=WatchLogin(process);
+                return new {signingIn=true};
+            }
+            var user=await Commands.Account(home,cli);
+            var items=user==""?"[]":await GitHubCli.Query(home,cli,"repo","list","--limit","80","--json","nameWithOwner,isPrivate");
+            return new {user,items=JsonSerializer.Deserialize<JsonElement>(items)};
+        } catch(System.ComponentModel.Win32Exception) {
+            return new {missing=true};
+        } catch(CommandFailure) {
+            return new {unreachable=true};
+        }
+    }
+
+    async Task WatchLogin(Process process) {
+        try {
+            await process.WaitForExitAsync();
+            if(!IsDisposed && !Disposing && login==process)
+                view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new {op="loginFinished",success=process.ExitCode==0}));
+        } finally {
+            if(login==process)login=null;
+            process.Dispose();
+        }
+    }
+
     async Task<object> Act(string op,string id,string value) {
         string practiceRoot=Path.Combine(home,"Practice","Yagi");
         Repository Local(string path)=>new(path,path.Equals(practiceRoot,StringComparison.OrdinalIgnoreCase));
@@ -293,13 +343,7 @@ sealed class Client : Form
             case "recent":
                 if(!recent.Contains(value))throw new Exception("Choose a recent project.");
                 return await Open(Local(value));
-            case "github":
-                var user=await Commands.Account(home);
-                var items=user==""?"[]":await Commands.Run(Commands.Start(home,"gh","repo","list","--limit","80","--json","nameWithOwner,isPrivate"));
-                return new {user,items=JsonSerializer.Deserialize<JsonElement>(items)};
-            case "login":
-                Process.Start(new ProcessStartInfo("gh.exe","auth login --hostname github.com --git-protocol https --web --skip-ssh-key"){UseShellExecute=true,WorkingDirectory=home});
-                return new {note="Finish signing in, then refresh GitHub."};
+            case "github" or "login":return await GitHub(op=="login");
             case "clone":
                 var slug=Regex.Replace(value.Trim(),@"^https://github.com/","",RegexOptions.IgnoreCase).TrimEnd('/');
                 if(slug.EndsWith(".git"))slug=slug[..^4];
@@ -330,6 +374,7 @@ sealed class Client : Form
             case "compare":return await repo.Compare(id,value);
             case "link":
                 var url=value switch {
+                    "githubCli"=>"https://cli.github.com/",
                     "goat"=>"https://opengameart.org/content/mountain-goat-sprites",
                     "license"=>"https://creativecommons.org/licenses/by/4.0/",
                     "kenney"=>"https://kenney.nl/assets/pixel-platformer",

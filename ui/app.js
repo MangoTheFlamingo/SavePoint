@@ -58,6 +58,13 @@ async function request(op,value='',id=''){
 bridge.addEventListener('message',({data})=>{
  const {op,result,error}=data;
  if(op==='command'){logCommand(data.entry);return}
+ if(op==='loginFinished'){
+   if(!busy&&dialog.open&&$('#githubWaiting')){
+     if(data.success)github();
+     else githubPanel({user:'',items:[],canceled:true});
+   }
+   return;
+ }
  busy=false;document.body.classList.remove('running');$('#busy').hidden=true;
  const done=waiting;
  if(error){
@@ -184,11 +191,30 @@ function credits(){
  }).id='notices';
 }
 async function github(){
- show('GitHub','<p>Checking GitHub CLI…</p>');
+ show('GitHub','<p>Checking your account…</p>');
  const r=await request('github');if(!r||!dialog.open)return;
- account=r.user;show('GitHub');
- text('p',r.user?'Signed in as @'+r.user:'Sign in with GitHub CLI to view your projects.');
- if(!r.user)add('Sign in with GitHub',()=>request('login'),'',true);
+ githubPanel(r);
+}
+function githubPanel(r){
+ account=r.user||'';show('GitHub');
+ if(r.missing){
+   text('p','SAVEPOINT couldn’t open GitHub CLI. Install it from GitHub, then check again. Your local projects still work.');
+   add('Get GitHub CLI',()=>request('link','githubCli'),'cli.github.com',true);
+   add('Check again',github);return;
+ }
+ if(r.signingIn){
+   text('p','Follow the prompts in the GitHub window. Enter the one-time code on GitHub in your browser.').id='githubWaiting';
+   text('p','Your projects will appear here when sign-in finishes.','muted');
+   add('Refresh account',github);return;
+ }
+ if(r.unreachable){
+   text('p','Couldn’t load your GitHub projects. Check your connection and try again.');
+   add('Try again',github,'',true);return;
+ }
+ text('p',r.user?'Signed in as @'+r.user:r.canceled?'Sign-in didn’t finish. You can try again.':'Sign in to see your projects and share saves.');
+ if(!r.user)add('Sign in with GitHub',async()=>{
+   const result=await request('login');if(result&&dialog.open)githubPanel(result);
+ },'',true).id='signIn';
  add('Refresh account',github);
  if(state.parts[0].github)add('View '+state.name+' on GitHub',()=>request('link'));
  text('h4','Download a trusted project');

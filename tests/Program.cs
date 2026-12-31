@@ -14,8 +14,10 @@ async Task Blocked(Func<Task<string>> action,string text){
     throw new Exception("Did not block "+text);
 }
 if(args.Contains("--github")){
-    Check(await Account(home)!="","GitHub CLI authenticated");
-    var list=await Run(Start(home,"gh","repo","list","--limit","80","--json","nameWithOwner,isPrivate"));
+    var cli=GitHubCli.Find()??throw new Exception("Missing GitHub CLI");
+    if(args.Contains("--bundled"))Check(cli==GitHubCli.Bundled,"Using packaged GitHub CLI");
+    Check(await Account(home,cli)!="","GitHub CLI authenticated");
+    var list=await GitHubCli.Query(home,cli,"repo","list","--limit","80","--json","nameWithOwner,isPrivate");
     Check(list.StartsWith('['),"GitHub project listing");
     await Network(home,"clone","--recurse-submodules","--","https://github.com/octocat/Hello-World.git","Example");
     var example=new Repository(Path.Combine(home,"Example"));
@@ -25,6 +27,21 @@ if(args.Contains("--github")){
     Check(await example.Update()=="Up to date","GitHub updates");
     return;
 }
+var folder=Path.Combine(home,"Player's tools");
+Directory.CreateDirectory(folder);
+var tool=Path.Combine(folder,"gh.exe");
+var bundled=Path.Combine(home,"bundle","gh.exe");
+Check(GitHubCli.FindIn(bundled,["",".","Player's tools",folder])==null,"Missing CLI and relative entries ignored");
+File.WriteAllText(tool,"");
+Check(GitHubCli.FindIn(bundled,["","\""+folder+"\""])==tool,"Resolve absolute quoted CLI path");
+Directory.CreateDirectory(Path.GetDirectoryName(bundled)!);
+File.WriteAllText(bundled,"");
+Check(GitHubCli.FindIn(bundled,[folder])==bundled,"Bundled CLI takes priority");
+var login=GitHubCli.Login(home,tool);
+Check(login.FileName==tool && login.ArgumentList.Contains("--web") && !login.CreateNoWindow &&
+    login.Environment["GIT_CONFIG_GLOBAL"]==Path.Combine(home,"github-login.gitconfig"),"Interactive login uses resolved executable and isolated Git configuration");
+Check(GitHubCli.Helper(tool).Contains("Player'\\''s tools/gh.exe' auth git-credential"),"Quoted GitHub helper path");
+if(args.Contains("--discovery"))return;
 var repo=await Practice.Create(home);
 var root=repo.Root;
 var child=Path.Combine(root,"WolfGOAP");

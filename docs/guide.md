@@ -2,6 +2,14 @@
 
 [Back to SAVEPOINT](../README.md) · [Saving and sharing](#saving-and-sharing) · [Backpack](#backpack) · [History](#save-history) · [Conflicts](#resolving-conflicts) · [Build and test](#build-and-verify)
 
+## Install and update
+
+[Download the Windows x64 executable](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) and put it in a folder you’ll keep. Run it directly. You need [Git for Windows](https://git-scm.com/downloads/win) on your PATH and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The .NET runtime is bundled. For GitHub features, install [GitHub CLI](https://cli.github.com/) and sign in with `gh auth login`.
+
+To verify the download, open PowerShell in the download folder and run `Get-FileHash .\SAVEPOINT-Windows-x64.exe -Algorithm SHA256`. Compare the hash with `SHA256SUMS.txt` on the [same release](https://github.com/MangoTheFlamingo/SavePoint/releases). The first release is unsigned.
+
+To update, close SAVEPOINT and replace the executable with the new version. Your projects stay in their own folders. Practice data, recent projects and the WebView2 profile live in `%LOCALAPPDATA%\Savepoint`.
+
 ## Practice project
 
 On first launch, SAVEPOINT creates a separate Yagi practice project under `%LOCALAPPDATA%\Savepoint\Practice` with two real submodules and three local bare remotes. All 11 changes are sample files. Nothing in this practice workspace goes to GitHub. Enter a description and press Enter to save. Try Share, Save history, Versions, and Get updates. These changes persist between sessions.
@@ -66,10 +74,18 @@ Click Console in the sidebar or use Ctrl + backtick. The read-only panel shows c
 
 ## Build and verify
 
-Run these commands in PowerShell from the repository root with the .NET 10 SDK installed.
+For development, install the [.NET 10 SDK (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) along with Git and WebView2. In PowerShell, clone the repository and start the app.
 
 ~~~powershell
-dotnet publish Savepoint.csproj -c Release -o dist\Savepoint
+git clone https://github.com/MangoTheFlamingo/SavePoint.git
+cd SavePoint
+dotnet run --project Savepoint.csproj -c Release
+~~~
+
+Run the following from the repository root. The publish script produces the standalone executable and `SHA256SUMS.txt` under `dist/v<version>`. It includes the runtime and WebView2 SDK notices in **Settings → Artwork and credits**.
+
+~~~powershell
+.\tools\Publish.ps1
 dotnet run --project tests\Tests.csproj -c Release
 dotnet run --project tests\Tests.csproj -c Release -- --github
 ~~~

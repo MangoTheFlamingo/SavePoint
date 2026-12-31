@@ -78,6 +78,7 @@ bridge.addEventListener('message',({data})=>{
      selection=null;
    }
    state=result.state;recent=result.recent;
+   state.version=result.version;state.hasNotices=result.hasNotices;
    if(['undo','restore','pack','unpack','switch'].includes(op))selection=null;
    if(['pack','unpack','save','switch','create','undo'].includes(op))amending=null;
    if(op==='pack')$('#message').value='';
@@ -170,13 +171,17 @@ function settings(){
 }
 function credits(){
  show('Artwork and credits');
- text('p','SAVEPOINT · Windows prototype');
+ text('p','SAVEPOINT '+state.version+' · Windows x64');
  text('p','Mountain Goat Sprites by Sevarihk. Cropped, recolored and animated for the landscape.','muted');
  add('Mountain Goat Sprites',()=>request('link','goat'),'Sevarihk');
  add('Creative Commons Attribution 4.0',()=>request('link','license'),'CC BY 4.0');
  add('Clouds and Mountains',()=>request('link','mountains'),'FabinhoSC · CC0');
  add('Pixel Platformer',()=>request('link','kenney'),'Kenney · CC0');
  add('Pixel Art portraits',()=>request('link','avatars'),'DiceBear · CC0');
+ if(state.hasNotices)add('Third-party notices',async()=>{
+   const r=await request('notices');if(!r||!dialog.open)return;
+   show('Third-party notices');add('‹ Back to credits',credits);text('pre',r.text);
+ }).id='notices';
 }
 async function github(){
  show('GitHub','<p>Checking GitHub CLI…</p>');

@@ -19,6 +19,8 @@ static class Program
 sealed class Client : Form
 {
     const string AppSite="https://savepoint.local/";
+    static readonly string Notices=Path.Combine(AppContext.BaseDirectory,"THIRD-PARTY-NOTICES.txt");
+    static readonly string VersionLabel=typeof(Client).Assembly.GetName().Version!.ToString(3);
     readonly WebView2 view=new(){Dock=DockStyle.Fill,DefaultBackgroundColor=Color.FromArgb(255,213,74)};
     readonly string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Savepoint");
     readonly JsonSerializerOptions json=new(JsonSerializerDefaults.Web);
@@ -49,9 +51,18 @@ sealed class Client : Form
             catch(Exception ex) when(arguments.Contains("--preview")) {
                 File.WriteAllText("preview-error.txt",ex.ToString());Environment.ExitCode=1;Close();
             }
+            catch(WebView2RuntimeNotFoundException) {
+                OfferDownload("Microsoft Edge WebView2 Runtime","https://developer.microsoft.com/microsoft-edge/webview2/");
+            }
             catch(Exception ex) {MessageBox.Show(this,ex.Message,"Could not open SAVEPOINT");Close();}
         };
         FormClosing+=(_,e)=>{if(running && e.CloseReason==CloseReason.UserClosing) e.Cancel=true;};
+    }
+    void OfferDownload(string dependency,string url) {
+        if(MessageBox.Show(this,$"SAVEPOINT needs {dependency}. Install it and reopen SAVEPOINT.\n\nOpen the download page?",
+            "Set up SAVEPOINT",MessageBoxButtons.YesNo,MessageBoxIcon.Information)==DialogResult.Yes)
+            Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
+        Close();
     }
     void Zoom() {
         MaximizedBounds=Screen.FromControl(this).WorkingArea;
@@ -59,6 +70,11 @@ sealed class Client : Form
     }
     async Task Init() {
         Directory.CreateDirectory(home);
+        try {await Commands.Git(home,"--version");}
+        catch(System.ComponentModel.Win32Exception ex) when(ex.NativeErrorCode==2 && !arguments.Contains("--preview")){
+            OfferDownload("Git for Windows on your PATH","https://git-scm.com/downloads/win");
+            return;
+        }
         if(File.Exists(Recent)) {
             try {recent=JsonSerializer.Deserialize<List<string>>(File.ReadAllText(Recent))??[];}catch(JsonException){}
         }
@@ -119,6 +135,12 @@ sealed class Client : Form
         }
         if(repo==null || !repo.Practice || !repo.Root.StartsWith(home+Path.DirectorySeparatorChar)) {Close();return;}
         await Snap("preview");
+        if(File.Exists(Notices)){
+            await Click("credits();$('#notices').click()");
+            if(await web.ExecuteScriptAsync("document.querySelector('#panel pre')?.textContent.includes('Microsoft.Web.WebView2')")!="true")
+                throw new Exception("Could not read the bundled notices.");
+            await Click("dialog.close()");
+        }
         await Click("$('#settings').click();$('#night').click();dialog.close()");
         await Snap("night");
         await Click("$('#links').click()");
@@ -232,7 +254,7 @@ sealed class Client : Form
         using var dialog=new FolderBrowserDialog {UseDescriptionForTitle=true,Description=title};
         return dialog.ShowDialog(this)==DialogResult.OK?dialog.SelectedPath:null;
     }
-    object State(string note="")=>new {state=repo.Current,recent,note};
+    object State(string note="")=>new {state=repo.Current,recent,note,version=VersionLabel,hasNotices=File.Exists(Notices)};
     async Task<object> Open(Repository next) {
         await next.Scan();
         repo=next;
@@ -307,6 +329,7 @@ sealed class Client : Form
                     _=>repo.Current.Parts[0].Github};
                 if(url!=null)Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
                 return new {};
+            case "notices":return new {text=await File.ReadAllTextAsync(Notices)};
             case "folder":
                 Process.Start(new ProcessStartInfo("explorer.exe"){UseShellExecute=true,ArgumentList={repo.Root}});
                 return new {};

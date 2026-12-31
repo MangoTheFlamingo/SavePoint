@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
+  <strong><a href="https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe">Download for Windows x64</a></strong> ·
+  <a href="https://github.com/MangoTheFlamingo/SavePoint/releases/latest">Release notes</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="docs/guide.md">User guide</a> ·
   <a href="docs/guide.md#artwork">Art credits</a>
@@ -34,13 +35,9 @@ SAVEPOINT works with ordinary Git repositories. **Save** commits your selected f
 
 ## Quick start
 
-This Windows prototype runs from source. Install [Git for Windows](https://git-scm.com/downloads/win), the [.NET 10 SDK (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Then open PowerShell and run
-
-```powershell
-git clone https://github.com/MangoTheFlamingo/SavePoint.git
-cd SavePoint
-dotnet run --project Savepoint.csproj -c Release
-```
+1. Install [Git for Windows](https://git-scm.com/downloads/win) if you don’t already have it. SAVEPOINT also uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+2. [Download SAVEPOINT-Windows-x64.exe](https://github.com/MangoTheFlamingo/SavePoint/releases/latest/download/SAVEPOINT-Windows-x64.exe) and open it. The app includes .NET and all artwork in one file.
+3. The first release is unsigned. You can compare the file’s SHA-256 checksum with the one on the [release page](https://github.com/MangoTheFlamingo/SavePoint/releases/latest).
 
 **Try your first save.** The app opens a local practice project with 11 sample changes and two submodules. Pick a file in **Choose files**, write a description, and press **Enter**. Open **Save history** to see what changed. Even **Share** stays on your computer in this practice project.
 
@@ -48,7 +45,7 @@ Press **Ctrl+O** to open your own repository. To browse GitHub projects, install
 
 ## More
 
-- [Make a Windows build and run the tests](docs/guide.md#build-and-verify)
+- [Run from source, build the standalone app, and test it](docs/guide.md#build-and-verify)
 - [Amend a save, ignore a file, or update linked projects](docs/guide.md#saving-and-sharing)
 - [Restore a file or undo a save](docs/guide.md#save-history)
 - [Follow the Git commands in the console](docs/guide.md#console)

@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <Version>0.1.0</Version>
+    <Product>SAVEPOINT</Product>
+    <Description>SAVEPOINT for Windows</Description>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -10,6 +13,17 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist/**;tests/**;tools/**</DefaultItemExcludes>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Standalone)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Standalone)' == 'true'">
+    <Content Include="obj\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="Always" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50"/>
     <Content Include="ui\**\*" CopyToOutputDirectory="PreserveNewest" />
